@@ -44,6 +44,8 @@ def _create_engine():
             "DATABASE_URL is not set. Copy backend/.env.example → backend/.env "
             "and fill in your Supabase connection string."
         )
+    if settings.DATABASE_URL.startswith("sqlite"):  # offline demo DB, no pooling options
+        return create_async_engine(settings.DATABASE_URL, connect_args={"check_same_thread": False})
     return create_async_engine(
         settings.DATABASE_URL,
         echo=settings.is_development,   # SQL logging in dev

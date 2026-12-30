@@ -3,6 +3,7 @@
 // ============================================================
 
 import { supabase } from './supabase';
+import { getDemoToken } from './auth';
 import type {
   AnalysisDetail,
   BillingMe,
@@ -33,8 +34,8 @@ export class PaywallError extends Error {
 }
 
 async function authHeaders(): Promise<Record<string, string>> {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
+  const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+  const token = data.session?.access_token ?? getDemoToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 

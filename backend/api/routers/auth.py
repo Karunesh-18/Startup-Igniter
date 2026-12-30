@@ -149,6 +149,24 @@ async def login(body: LoginRequest, db: DB) -> TokenResponse:
     return TokenResponse(access_token=token, user_id=str(user.id))
 
 
+DEMO_USER_ID = uuid.UUID("00000000-0000-4000-8000-00000000de30")
+DEMO_EMAIL = "demo@startupigniter.dev"
+
+
+@router.post("/demo", response_model=TokenResponse, summary="Offline demo login (dev only)")
+async def demo_login(db: DB) -> TokenResponse:
+    """Issue a SECRET_KEY-signed token for a fixed demo user. 404 unless DEMO_LOGIN is on."""
+    from core.config import get_settings
+
+    if not get_settings().DEMO_LOGIN:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+    if await db.get(User, DEMO_USER_ID) is None:
+        db.add(User(id=DEMO_USER_ID, email=DEMO_EMAIL, name="Demo Founder", role="student"))
+        await db.commit()
+    token = create_access_token(subject=DEMO_USER_ID, extra_claims={"email": DEMO_EMAIL, "role": "student"})
+    return TokenResponse(access_token=token, user_id=str(DEMO_USER_ID))
+
+
 @router.get(
     "/me",
     response_model=UserProfile,

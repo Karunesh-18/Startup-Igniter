@@ -45,6 +45,16 @@ class Settings(LLMSettings):
     ENVIRONMENT: Literal["development", "staging", "production"] = "development"
     SECRET_KEY: str = Field(default="dev-insecure-secret-change-me", min_length=32)
     ALLOWED_ORIGINS: Any = ["http://localhost:5173", "http://localhost:3000"]
+    # Offline demo: POST /auth/demo issues a SECRET_KEY-signed token for a fixed demo user.
+    # Refused outside development (see check_demo_login).
+    DEMO_LOGIN: bool = False
+
+    @field_validator("DEMO_LOGIN")
+    @classmethod
+    def check_demo_login(cls, v: bool, info: Any) -> bool:
+        if v and info.data.get("ENVIRONMENT") != "development":
+            raise ValueError("DEMO_LOGIN is only allowed when ENVIRONMENT=development")
+        return v
 
     @field_validator("ALLOWED_ORIGINS", mode="before")
     @classmethod

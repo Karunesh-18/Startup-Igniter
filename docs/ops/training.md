@@ -21,9 +21,10 @@ provides, for no benefit specific to this project's needs.
 training/data/taxonomy.py       10 seed ideas x category x quality-band
         ↓
 training/data/generate.py       cross seeds x targets (agent_registry.py),
-                                 call the FALLBACK provider (never selfhosted
-                                 -- see the module docstring for why),
-                                 validate, drop failures, write JSONL
+                                 call the gateway (teacher = BASE Qwen3-32B on
+                                 :47001, i.e. self-distillation), validate,
+                                 drop failures, write JSONL; crews 4-12 use
+                                 the exact spec_runner prompts
         ↓
 training/data/filter.py         MinHash near-dup removal (per target),
                                  length bounds
@@ -74,7 +75,7 @@ mechanical (e.g. clamping an out-of-range number) rather than a genuinely
 better answer, and training on it would teach the model to reproduce that
 same mechanical pattern rather than get the reasoning right the first time.
 
-`filter.py` additionally drops near-duplicates (the fallback provider tends
+`filter.py` additionally drops near-duplicates (the teacher model tends
 toward similar phrasing across seed ideas in the same category) and
 length-outliers.
 
@@ -116,3 +117,21 @@ worked example — copy per crew, changing the dataset paths and
 **None of these numbers are validated against a real run yet** — see
 [dgx-runbook.md](dgx-runbook.md)'s "known unknowns." Update this table with
 real measurements from the first actual training job.
+
+## First real run (2026-10-24)
+
+What was actually done and measured, replacing the estimates above:
+
+- **Corpus:** 60 seeds (10 hand-written + 50 written by the base 32B via `training/data/seeds_gen.py`) x 28 targets = 1680 rows, 2 dropped on validation, 0 removed by `filter.py`. Crews 4-12 are crew-level: 42 train / 9 val / 9 test rows each. Crews 1-3: 252-294 train rows. Crew-level rows use the exact `spec_runner` prompts the pipeline sends.
+- **Teacher:** the base Qwen3-32B served by vLLM (self-distillation). The corpus teaches output format, not new knowledge.
+- **Training:** Qwen3-32B LoRA (r=32, alpha=64), 3 epochs, sequence 14336, micro-batch 1 x accumulation 4, no sample packing, SDPA attention (no flash-attn in the venv). One crew per GPU via `scripts/train_all.sh train 32b` (`training/configs/qwen3-lora-1gpu.yaml`).
+- **Resources measured:** ~70-72 GiB per GPU; 1.8-2.5 s/step; idea_validation (189 steps) about 6 min, market_research (221 steps) about 9 min, small crews (32 steps) about 2-3 min including model load. All 12 crews took about 35 min on 2 GPUs. Each adapter is about 1 GB.
+- **Eval:** `training/eval/adapter_vs_base.py`, held-out test seeds only, repair loop off. Base and adapter both scored 100% schema validity on every crew (n = 8-63 per crew), so all 12 pass the gate, but the gate cannot tell them apart from base. Training loss ended near 0.19 (ppl ~1.2) and eval loss was flat at 0.20-0.22. There is no quality judge yet; do not enable an adapter on this evidence alone.
+- **Enabling an adapter:** set `LLM_ADAPTER_CREWS=feasibility,funding` (comma-separated crew keys) in the API's environment. `ai/llm/gateway.py::_model_for` then sends that crew's heavy-tier calls to the adapter served by vLLM under the crew's key. Unset means base for everyone (the default).
+
+### DGX GPU gotchas learned the hard way
+
+- GPUs 0-3 and 7 are in **MIG mode** (7 slices of ~23 GB each). A process sees one 20 GB slice there, which cannot hold a 32B model. Only physical GPUs **4, 5, 6 are whole B200s**, and GPU 5 returned "CUDA-capable device(s) is/are busy or unavailable".
+- CUDA ordinals skip MIG GPUs, so they do **not** match `nvidia-smi` indices. `GPUS_HEAVY=0` / `GPUS_FAST=2` for vLLM are CUDA ordinals (physical GPUs 4 and 6). Select training GPUs by **UUID** (`scripts/train_all.sh` does, and tests each with a CUDA call first).
+- Shell scripts copied from Windows get CRLF line endings; run `sed -i 's/$//' scripts/*.sh training/serve/*.sh` on the DGX or `set -o pipefail` fails.
+- Training needs vLLM stopped on the GPUs it uses (the app is down meanwhile).

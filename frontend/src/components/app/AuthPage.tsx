@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, MailCheck, Rocket } from 'lucide-react';
-import { useAuth } from '@/lib/auth';
+import { demoLoginEnabled, useAuth } from '@/lib/auth';
 import { authConfigured, supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { BackgroundBeams } from '@/components/ui/background-beams';
@@ -12,7 +12,7 @@ const field =
   'w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-white/30 focus:border-electric focus:outline-none';
 
 export default function AuthPage() {
-  const { user, loading } = useAuth();
+  const { user, loading, demoSignIn } = useAuth();
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/app';
   const [mode, setMode] = useState<Mode>('signin');
@@ -100,6 +100,30 @@ export default function AuthPage() {
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               Sign-in is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in frontend/.env.local.
             </div>
+          )}
+
+          {demoLoginEnabled && mode === 'signin' && (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="mt-6 w-full"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setError(null);
+                try {
+                  await demoSignIn();
+                  navigate(from, { replace: true });
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : 'Demo login failed.');
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Continue as demo user (offline)
+            </Button>
           )}
 
           {mode !== 'reset' && googleOn && (

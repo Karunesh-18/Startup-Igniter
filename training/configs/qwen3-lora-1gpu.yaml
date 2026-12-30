@@ -1,0 +1,46 @@
+# Single-GPU LoRA template used by scripts/train_all.sh. Placeholders @BASE@ @SIZE@ @CREW@ @RANK@ @EPOCHS@
+# are filled by sed. No flash-attn on the DGX venv, so SDPA attention and no sample packing.
+base_model: @BASE@
+model_type: AutoModelForCausalLM
+tokenizer_type: AutoTokenizer
+trust_remote_code: true
+
+adapter: lora
+lora_r: @RANK@
+lora_alpha: @ALPHA@
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+datasets:
+  - path: training/data/corpus/@CREW@/train.chat.jsonl
+    type: chat_template
+    field_messages: messages
+    roles_to_train: [assistant]
+val_set_size: 0.0
+test_datasets:
+  - path: training/data/corpus/@CREW@/val.chat.jsonl
+    type: chat_template
+    field_messages: messages
+    roles_to_train: [assistant]
+
+sequence_len: 14336       # crew prompt (~2.5k tokens) + up to 12000 completion tokens
+sample_packing: false
+bf16: true
+tf32: true
+flash_attention: false
+sdp_attention: true
+gradient_checkpointing: true
+
+micro_batch_size: 1
+gradient_accumulation_steps: 4
+num_epochs: @EPOCHS@
+learning_rate: 0.0002
+lr_scheduler: cosine
+warmup_ratio: 0.05
+weight_decay: 0.0
+optimizer: adamw_torch_fused
+
+logging_steps: 1
+eval_steps: 20
+save_strategy: "no"      # the LoRA is saved at the end; checkpoints are huge
+output_dir: ./training/adapters/qwen3-@SIZE@/@CREW@

@@ -18,7 +18,7 @@ PATH_HEAVY="${MODEL_PATH_HEAVY:-$MODELS_DIR/Qwen3-32B}"
 PATH_FAST="${MODEL_PATH_FAST:-$MODELS_DIR/Qwen3-8B}"
 GPUS_HEAVY="${GPUS_HEAVY:-0,1}"; TP_HEAVY="${TP_HEAVY:-2}"
 GPUS_FAST="${GPUS_FAST:-2}"
-CREWS=(idea_validation market_research research_patent)
+CREWS=(idea_validation market_research research_patent feasibility business_planning product_development legal_compliance branding_marketing funding growth_scaling community reporting)
 
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 mkdir -p logs

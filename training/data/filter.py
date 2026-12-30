@@ -24,7 +24,7 @@ from typing import Iterator
 from datasketch import MinHash, MinHashLSH
 
 MIN_COMPLETION_CHARS = 80
-MAX_COMPLETION_CHARS = 8000
+MAX_COMPLETION_CHARS = 60000  # crew-level results (crews 4-12) run up to 12000 tokens
 MINHASH_NUM_PERM = 128
 MINHASH_THRESHOLD = 0.85  # rows above this Jaccard similarity are considered near-duplicates
 

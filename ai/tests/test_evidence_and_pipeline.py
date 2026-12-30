@@ -93,3 +93,19 @@ def test_later_crew_failure_is_reported_not_fatal(monkeypatch):
     assert out["failed_crews"] == ["funding"] and out["funding"] is None
     assert any(e["type"] == "crew_failed" and e["crew"] == "funding" for e in events)
     assert out["overall_readiness_score"] > 0 and out["reporting"] is not None
+
+
+def test_gateway_routes_trained_crew_to_its_adapter(monkeypatch):
+    from ai.llm.gateway import LLMGateway
+    from ai.shared.constants import ModelTier
+    from ai.shared.progress import start_run
+
+    gw = LLMGateway()
+    run = start_run()
+    run.crew = "funding"
+    assert gw._model_for(ModelTier.HEAVY) == gw.settings.llm_model_heavy  # no adapter configured
+    monkeypatch.setenv("LLM_ADAPTER_CREWS", "funding, legal_compliance")
+    assert gw._model_for(ModelTier.HEAVY) == "funding"
+    assert gw._model_for(ModelTier.FAST) == gw.settings.llm_model_fast  # adapters are 32B-only
+    run.crew = "feasibility"
+    assert gw._model_for(ModelTier.HEAVY) == gw.settings.llm_model_heavy

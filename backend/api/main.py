@@ -61,9 +61,15 @@ async def lifespan(app: FastAPI):
         try:
             from db.database import get_engine
             engine = get_engine()
-            async with engine.connect() as conn:
+            async with engine.begin() as conn:
                 from sqlalchemy import text
                 await conn.execute(text("SELECT 1"))
+                if settings.DATABASE_URL.startswith("sqlite"):
+                    # Offline demo DB: no Alembic, build the schema directly (as the tests do).
+                    import db.models, db.product  # noqa: F401,E401 -- register tables
+                    from db.database import Base
+
+                    await conn.run_sync(Base.metadata.create_all)
             logger.info("database_connected")
         except Exception as e:
             logger.warning("database_connection_failed", error=str(e))

@@ -38,7 +38,7 @@ shared source pool by the evidence ledger. Badges on the docs under
 - 🟢 **IMPLEMENTED (crew-level)** - the agent is a role inside a crew's single call.
 
 The pipeline entry is `ai/pipeline.py::run_pipeline`. The product around it
-(accounts, billing, chat, integrations) is in [product.md](product.md).
+(accounts, billing, chat, integrations) is in [product.md](product.md). Mermaid diagrams of the whole system are in [diagrams.md](diagrams.md). The end-to-end technical flow is in [technical-overview.md](technical-overview.md).
 
 ## Phases
 

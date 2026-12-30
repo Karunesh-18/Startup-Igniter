@@ -59,3 +59,9 @@ training/adapters/
 # offline DGX transfer bundle (large)
 bundle/
 logs/
+
+# offline demo DB (DEMO_LOGIN)
+backend/demo.db
+
+# Local-only / sensitive files
+*.log

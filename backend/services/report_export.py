@@ -62,9 +62,40 @@ def to_markdown(title: str, result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _plain_pdf(title: str, result: dict[str, Any]) -> bytes:
+    """Dependency-light PDF for hosts without WeasyPrint's native libs (Windows dev)."""
+    from fpdf import FPDF
+
+    def latin(t: str) -> str:  # core fonts are latin-1 only
+        t = t.replace("₹", "Rs ").replace("—", "-").replace("–", "-").replace("·", "|").replace("•", "-")
+        return t.encode("latin-1", "replace").decode("latin-1")
+
+    pdf = FPDF()
+    pdf.set_auto_page_break(True, 15)
+    pdf.add_page()
+    for raw in to_markdown(title, result).splitlines():
+        line = latin(raw.replace("**", "").replace("`", "")).strip()
+        if not line:
+            pdf.ln(3)
+            continue
+        size, style = 10, ""
+        if line.startswith("# "):
+            line, size, style = line[2:], 18, "B"
+        elif line.startswith("## "):
+            line, size, style = line[3:], 13, "B"
+            pdf.ln(3)
+        pdf.set_font("Helvetica", style, size)
+        pdf.set_x(pdf.l_margin)
+        pdf.multi_cell(0, size * 0.5 + 1.5, line)
+    return bytes(pdf.output())
+
+
 def to_pdf(title: str, result: dict[str, Any]) -> bytes:
-    from markdown_it import MarkdownIt
-    from weasyprint import HTML
+    try:
+        from markdown_it import MarkdownIt
+        from weasyprint import HTML
+    except (ImportError, OSError):  # ponytail: plain-text layout; install GTK/Pango for the styled PDF
+        return _plain_pdf(title, result)
 
     body = MarkdownIt("commonmark").enable("table").render(to_markdown(title, result))
     css = ("body{font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.5;color:#1a1a1a;margin:0}"

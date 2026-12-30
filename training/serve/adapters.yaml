@@ -4,36 +4,104 @@
 #
 # Only crews with a trained adapter should be listed here; the gateway falls
 # back to the BASE model (no adapter) for any crew without one, which is a
-# legitimate state for the 9 specified-but-unbuilt crews until they're
-# trained.
+# legitimate state for any crew until it is trained and passes docs/ops/eval.md.
 
 qwen3-32b:
   idea_validation:
     path: training/adapters/qwen3-32b/idea_validation
-    trained_from: training/configs/qwen3-32b-lora.yaml
-    status: not_yet_trained   # flip to `trained` once a real run completes and passes docs/ops/eval.md's gates
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: trained   # 2026-10-24 first run; eval parity with base (see docs/ops/training.md), not enabled by default
   market_research:
     path: training/adapters/qwen3-32b/market_research
-    trained_from: training/configs/qwen3-32b-lora.yaml
-    status: not_yet_trained
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: trained   # 2026-10-24 first run; eval parity with base (see docs/ops/training.md), not enabled by default
   research_patent:
     path: training/adapters/qwen3-32b/research_patent
-    trained_from: training/configs/qwen3-32b-lora.yaml
-    status: not_yet_trained
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: trained   # 2026-10-24 first run; eval parity with base (see docs/ops/training.md), not enabled by default
+  feasibility:
+    path: training/adapters/qwen3-32b/feasibility
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: trained   # 2026-10-24 first run; eval parity with base (see docs/ops/training.md), not enabled by default
+  business_planning:
+    path: training/adapters/qwen3-32b/business_planning
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: trained   # 2026-10-24 first run; eval parity with base (see docs/ops/training.md), not enabled by default
+  product_development:
+    path: training/adapters/qwen3-32b/product_development
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: trained   # 2026-10-24 first run; eval parity with base (see docs/ops/training.md), not enabled by default
+  legal_compliance:
+    path: training/adapters/qwen3-32b/legal_compliance
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: trained   # 2026-10-24 first run; eval parity with base (see docs/ops/training.md), not enabled by default
+  branding_marketing:
+    path: training/adapters/qwen3-32b/branding_marketing
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: trained   # 2026-10-24 first run; eval parity with base (see docs/ops/training.md), not enabled by default
+  funding:
+    path: training/adapters/qwen3-32b/funding
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: trained   # 2026-10-24 first run; eval parity with base (see docs/ops/training.md), not enabled by default
+  growth_scaling:
+    path: training/adapters/qwen3-32b/growth_scaling
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: trained   # 2026-10-24 first run; eval parity with base (see docs/ops/training.md), not enabled by default
+  community:
+    path: training/adapters/qwen3-32b/community
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: trained   # 2026-10-24 first run; eval parity with base (see docs/ops/training.md), not enabled by default
+  reporting:
+    path: training/adapters/qwen3-32b/reporting
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: trained   # 2026-10-24 first run; eval parity with base (see docs/ops/training.md), not enabled by default
 
 qwen3-8b:
   idea_validation:
     path: training/adapters/qwen3-8b/idea_validation
-    trained_from: training/configs/qwen3-8b-lora.yaml
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
     status: not_yet_trained
   market_research:
     path: training/adapters/qwen3-8b/market_research
-    trained_from: training/configs/qwen3-8b-lora.yaml
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
     status: not_yet_trained
   research_patent:
     path: training/adapters/qwen3-8b/research_patent
-    trained_from: training/configs/qwen3-8b-lora.yaml
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
     status: not_yet_trained
-
-# Crews 4-12: no adapter until the crew itself is built (see docs/phases/04-*.md
-# through 12-*.md) and has a real per-crew corpus to train on.
+  feasibility:
+    path: training/adapters/qwen3-8b/feasibility
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: not_yet_trained
+  business_planning:
+    path: training/adapters/qwen3-8b/business_planning
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: not_yet_trained
+  product_development:
+    path: training/adapters/qwen3-8b/product_development
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: not_yet_trained
+  legal_compliance:
+    path: training/adapters/qwen3-8b/legal_compliance
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: not_yet_trained
+  branding_marketing:
+    path: training/adapters/qwen3-8b/branding_marketing
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: not_yet_trained
+  funding:
+    path: training/adapters/qwen3-8b/funding
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: not_yet_trained
+  growth_scaling:
+    path: training/adapters/qwen3-8b/growth_scaling
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: not_yet_trained
+  community:
+    path: training/adapters/qwen3-8b/community
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: not_yet_trained
+  reporting:
+    path: training/adapters/qwen3-8b/reporting
+    trained_from: training/configs/qwen3-lora-1gpu.yaml
+    status: not_yet_trained

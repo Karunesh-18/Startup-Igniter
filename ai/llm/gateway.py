@@ -6,6 +6,7 @@ caller allows it AND settings.llm_allow_mock is true (LLM_ALLOW_MOCK; prod
 should set false so an outage raises instead of returning placeholders).
 """
 
+import os
 from typing import Optional, Type
 
 from pydantic import BaseModel, ValidationError
@@ -40,7 +41,15 @@ class LLMGateway:
 
     def _model_for(self, tier: ModelTier) -> str:
         s = self.settings
-        return s.llm_model_fast if tier == ModelTier.FAST else s.llm_model_heavy
+        if tier == ModelTier.FAST:
+            return s.llm_model_fast
+        # A trained per-crew LoRA adapter is served by vLLM under the crew's key (training/serve/vllm_up.sh).
+        # ponytail: env list, no adapters.yaml parsing; flip a crew on only after it passes docs/ops/eval.md
+        run = current_run()
+        crews = {c.strip() for c in os.environ.get("LLM_ADAPTER_CREWS", "").split(",") if c.strip()}
+        if run and run.crew in crews:
+            return run.crew
+        return s.llm_model_heavy
 
     def _ordered_providers(self, allow_mock_fallback: bool):
         yield self._selfhosted
